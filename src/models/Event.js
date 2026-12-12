@@ -12,6 +12,11 @@ const eventSchema = new mongoose.Schema(
       enum: ['draft', 'published', 'cancelled', 'finished'],
       default: 'draft',
     },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
   },
   { timestamps: true },
 );
