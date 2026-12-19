@@ -1,4 +1,4 @@
-import { EventsRepository } from '../repositories/events.repository.js';
+import { EventsRepository } from "../repositories/events.repository.js";
 
 export class EventsService {
   static getAll = async (query = {}) => {
@@ -14,6 +14,10 @@ export class EventsService {
       // total, totalPages: Math.ceil(total / limit)
     };
   };
+  //Agrego getById
+  static getById = async (id) => {
+    return await EventsRepository.findById(id);
+  };
 
   static create = async (body, user) => {
     return await EventsRepository.create({ ...body, createdBy: user._id });
@@ -23,8 +27,11 @@ export class EventsService {
 const buildFilter = ({ status, location, dateFrom, dateTo }) => {
   const filter = {};
 
+  // Agregamos el filtro por estado.
+  if (status) filter.status = status;
+
   if (location) {
-    filter.location = { $regex: location, $options: 'i' };
+    filter.location = { $regex: location, $options: "i" };
   }
 
   if (dateFrom || dateTo) {
@@ -32,10 +39,19 @@ const buildFilter = ({ status, location, dateFrom, dateTo }) => {
     if (dateFrom) filter.date.$gte = dateFrom;
     if (dateTo) filter.date.$lte = dateTo;
   }
+  //Faltaba retronar el objeto construido
+  return filter;
 };
 
 const buildPagination = ({ page, limit }) => {
-  const pageNumber = parseInt(page);
-  const limitNumber = parseInt(limit);
-  return { page: pageNumber, limit: limitNumber, skip: (pageNumber - 1) * limitNumber };
+  //si el cliente no enviaba page o limit, parseInt(undefined) devolvía NaN
+  //Ambos valores deben ser como mínimo 1.
+  const pageNumber = Math.max(1, parseInt(page) || 1);
+  const limitNumber = Math.max(1, parseInt(limit) || 10);
+
+  return {
+    page: pageNumber,
+    limit: limitNumber,
+    skip: (pageNumber - 1) * limitNumber,
+  };
 };
